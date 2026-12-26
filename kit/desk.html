@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+    <meta name="referrer" content="no-referrer">
+    <title>{{NAME}}: the reading desk</title>
+    <meta name="description" content="{{ABOUT}}">
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+    <link rel="agent-manifest" href="agent-manifest.json">
+    <link rel="stylesheet" href="ui/base.css">
+    <link rel="stylesheet" href="desk.css">
+    <script type="module" src="desk-page.js"></script>
+  </head>
+  <body style="--pencil: {{PENCIL}}" data-url="{{URL}}">
+    <header class="top">
+      <p class="brand"><img src="assets/icon.svg" alt=""> Foreread desk</p>
+      <button type="button" class="quiet" id="model-button" data-wait disabled>Set up model</button>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>{{NAME}}</h1>
+        <p class="kind">{{KIND}}</p>
+        <p class="about">{{ABOUT}}</p>
+        <p class="standing">{{STANDING}}</p>
+        <p><a class="primary" href="{{FOREREAD}}">Read your draft with this desk in Foreread</a></p>
+      </div>
+
+      <section class="rules" aria-labelledby="rules-title">
+        <h2 id="rules-title">What this desk checks</h2>
+        <ol id="rules"></ol>
+      </section>
+
+      <div class="side">
+      <section aria-labelledby="try-title">
+        <h2 id="try-title">Try it on a draft</h2>
+        <p>The draft stays in this tab. Rules that can be measured are measured as you type. Ask the desk to read it and its agents judge the rest.</p>
+        <label class="field">Your draft <textarea id="draft" data-wait disabled rows="7" placeholder="Paste a paper. Mark headings with ##."></textarea></label>
+      </section>
+
+      <section aria-labelledby="ask-title">
+        <h2 id="ask-title">Ask the desk</h2>
+        <div id="talk" aria-live="polite"></div>
+        <form id="ask-form">
+          <label for="ask" class="sr">Your question to the desk</label>
+          <textarea id="ask" data-wait disabled rows="1" placeholder="What do you require in an abstract?" data-agent-check="input"></textarea>
+          <button type="submit" class="primary" id="send" data-wait disabled data-agent-check="send">Ask</button>
+          <button type="button" class="quiet" id="stop" hidden>Stop</button>
+        </form>
+      </section>
+
+      <section aria-labelledby="call-title">
+        <h2 id="call-title">Call this desk from another site</h2>
+        <p>Any agent site that follows the Open Agentic Web profile can run these agents in its own page. Give it this address:</p>
+        <p class="exact"><code id="address">{{URL}}</code></p>
+        <p><button type="button" class="quiet" id="copy" data-wait disabled>Copy address</button></p>
+        <p class="fine">Published files: <a href="agent-manifest.json">manifest</a>, <a href="desk.json">rules</a>. This desk contacts no other site and keeps nothing.</p>
+      </section>
+      </div>
+    </main>
+  </body>
+</html>

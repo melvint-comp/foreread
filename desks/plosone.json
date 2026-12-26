@@ -1,0 +1,22 @@
+{
+  "format": "foreread-desk/1",
+  "id": "plosone",
+  "network": "plosone_unofficial_desk",
+  "name": "PLOS ONE, unofficial",
+  "kind": "Journal",
+  "standing": "unofficial",
+  "about": "An independent reading of the public submission guidelines of PLOS ONE. Not made, reviewed or endorsed by PLOS. The journal’s own page decides.",
+  "home": "https://journals.plos.org/plosone/s/submission-guidelines",
+  "checked": "2026-12-26",
+  "pencil": "#1c7a4a",
+  "rules": [
+    { "id": "title-length", "title": "Title of 250 characters or fewer", "quote": "Full title: 250 characters. Specific, descriptive, concise, and comprehensible to readers outside the field", "check": { "type": "max_characters", "in": "title", "value": 250 } },
+    { "id": "authors", "title": "Title, authors and affiliations come first", "quote": "The title, authors, and affiliations should all be included on a title page as the first page of the manuscript file.", "check": { "type": "authors" } },
+    { "id": "abstract-length", "title": "Abstract of 300 words or fewer", "quote": "The Abstract should: Not exceed 300 words", "check": { "type": "max_words", "in": "abstract", "value": 300 } },
+    { "id": "abstract-citations", "title": "No citations in the abstract", "quote": "Do not include citations in abstracts.", "check": { "type": "no_citations", "in": "abstract" } },
+    { "id": "figures", "title": "Figures labelled “Fig 1”", "quote": "A figure label with Arabic numerals, and “Figure” abbreviated to “Fig” (e.g. Fig 1, Fig 2, Fig 3, etc).", "check": { "type": "figure_word", "value": "Fig" } },
+    { "id": "abstract-objective", "title": "The abstract states the objective", "quote": "The Abstract should: Describe the main objective(s) of the study", "judge": { "question": "Does the abstract describe the main objective of the study?", "read": ["abstract"] } },
+    { "id": "abstract-results", "title": "The abstract gives results and why they matter", "quote": "The Abstract should: Summarize the most important results and their significance", "judge": { "question": "Does the abstract summarize the most important results and also say why they matter?", "read": ["abstract"] } },
+    { "id": "data", "title": "Data are in a public repository", "quote": "All data and related metadata underlying the findings reported in a submitted manuscript should be deposited in an appropriate public repository, unless already provided as part of the submitted article.", "judge": { "question": "Does the main text name a public repository or location where the underlying data can be found?", "read": ["body"] } }
+  ]
+}

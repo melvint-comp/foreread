@@ -1,0 +1,20 @@
+{
+  "format": "foreread-desk/1",
+  "id": "joss",
+  "network": "joss_unofficial_desk",
+  "name": "JOSS, unofficial",
+  "kind": "Journal, software papers",
+  "standing": "unofficial",
+  "about": "An independent reading of the public author guide of the Journal of Open Source Software. Not made, reviewed or endorsed by JOSS. The journal’s own pages decide.",
+  "home": "https://joss.readthedocs.io/en/latest/paper.html",
+  "checked": "2026-12-26",
+  "pencil": "#8a5a00",
+  "rules": [
+    { "id": "length", "title": "Between 750 and 1,750 words", "quote": "The paper should be between 750-1750 words. Authors submitting papers significantly longer than 1750 words may be asked to reduce the length of their paper.", "check": { "type": "max_words", "in": "whole", "value": 1750 } },
+    { "id": "length-minimum", "title": "At least 750 words", "quote": "The paper should be between 750-1750 words.", "check": { "type": "min_words", "in": "whole", "value": 750 } },
+    { "id": "sections", "title": "The six required sections", "quote": "Your paper must include the following required sections: Summary, Statement of need, State of the field, Software design, Research impact statement, AI usage disclosure", "check": { "type": "sections", "names": [["Summary"], ["Statement of need"], ["State of the field"], ["Software design"], ["Research impact statement"], ["AI usage disclosure"]] } },
+    { "id": "authors", "title": "Authors and affiliations listed", "quote": "A list of the authors of the software and their affiliations, using the correct format", "check": { "type": "authors" } },
+    { "id": "software", "title": "About software, not new results", "quote": "Your paper must not focus on new research results accomplished with the software.", "source": "https://joss.readthedocs.io/en/latest/submitting.html", "judge": { "question": "Is this paper mainly about a piece of research software, rather than about new research results?", "read": ["abstract", "body"] } },
+    { "id": "impact", "title": "Impact that has happened, not hoped for", "quote": "The evidence should be compelling and specific, not aspirational.", "judge": { "question": "Does the main text give specific evidence that the software is already used in research?", "read": ["body"] } }
+  ]
+}

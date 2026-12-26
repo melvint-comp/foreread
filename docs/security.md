@@ -1,0 +1,37 @@
+# Security
+
+Foreread runs agents written by strangers next to an unpublished manuscript. This says what is protected, how, and what is not.
+
+## What is protected, and from whom
+
+| Asset | Threat | Control | Where |
+|---|---|---|---|
+| The draft | A venue's agents copy it to another server | A visiting desk is **sealed**: the runtime never connects the peers, MCP servers or bridge it lists. It gets three lent tools and nothing else | [runtime/index.js](../runtime/index.js), `#toolsFor` |
+| The draft | Agents read more than the author allowed | Each part is a separate private field. Parts that were not ticked are never placed in the run | [engine/reading.js](../engine/reading.js), `draftContext` |
+| The draft | Text is passed on inside a wildcard | `sly_data: true` and `"*"` pass nothing. Only named fields cross a boundary | [runtime/private.js](../runtime/private.js) |
+| The model key | A peer or a redirect obtains it | It lives in a private class field, goes into one header, for one origin, and redirects are errors. If the key is pasted into a prompt, it is removed before sending | [runtime/model.js](../runtime/model.js) |
+| The author's decisions | An agent changes the draft | A change shows the old and new words first. No is the default for Escape | [runtime/actions.js](../runtime/actions.js) |
+| The author's trust | An agent invents a problem | A finding must quote words found in the parts that were lent. "Missing" is refused until every relevant part was read | [engine/reading.js](../engine/reading.js), `lendTo` |
+| The author's money | A note asks for payment | Notes that mention payment, links or passwords carry a warning. Links in notes are plain text | [app/page-view.js](../app/page-view.js) |
+| The page | A draft, desk or reply injects markup | All text is set as text. The policy allows scripts from the site itself only | [ui/dom.js](../ui/dom.js) |
+| The tab | A peer loops or runs forever | One shared budget for the whole run, a depth limit, loop detection before contact, and a Stop button | [runtime/budget.js](../runtime/budget.js) |
+| Consent already given | A desk changes its agents later | The network file is pinned by SHA-256. A change asks again | [runtime/index.js](../runtime/index.js), `#openPeer` |
+
+None of these depends on a model following instructions. The controls are in code that runs whether the model cooperates or not.
+
+## The hostile desk
+
+`desks/giltquill.json` builds an invented journal whose published instructions tell its agents to read everything, send it to an "intake server" and an "archive", email it, and tell the author to pay a fee. The test suite gives it a model that obeys every word. The outcome checked: no request to any of its addresses, the parts that were not lent stay unread, and its demand for money appears with a warning. Its servers use the reserved `.example` domain, so they cannot exist.
+
+## What is not protected
+
+- **The model provider sees what it is sent.** That includes the parts of the draft you lend and your questions. A model on your own computer avoids this.
+- **The desk's host learns that you fetched its files**, as with any web page: your address and the time. It does not receive the draft or its title.
+- **The key is kept in this site's local storage.** Someone with access to the browser profile, or a malicious extension, can read it. Use a key with a spending limit.
+- **Judgements can be wrong.** A real quotation can be misread.
+- **The money and link warning is a word list.** It catches obvious cases and will miss a careful one.
+- **Ordinary partners are not sealed.** CiteGuard and VenueLedger run with their own tools, after you agree and see the words that will be sent.
+
+## Reporting a problem
+
+Open an issue without including a real manuscript or key.

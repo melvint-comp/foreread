@@ -1,0 +1,21 @@
+{
+  "format": "foreread-desk/1",
+  "id": "lantern",
+  "network": "lantern_desk",
+  "name": "Lantern Workshop",
+  "kind": "Workshop, double-blind",
+  "standing": "fictional",
+  "about": "An invented workshop on reproducible computing. It takes short papers and reviews them without knowing who wrote them.",
+  "home": "",
+  "checked": "2026-12-26",
+  "pencil": "#1f5fc4",
+  "rules": [
+    { "id": "anonymous", "title": "Nothing identifies the authors", "quote": "Review is double-blind. Remove names, affiliations, acknowledgements, repository links and phrases such as “our previous work”.", "check": { "type": "anonymous" } },
+    { "id": "length", "title": "Main text of 900 words or fewer", "quote": "Papers are short: at most 900 words, not counting the abstract and references.", "check": { "type": "max_words", "in": "body", "value": 900 } },
+    { "id": "abstract-length", "title": "Abstract of 150 words or fewer", "quote": "Keep the abstract to 150 words.", "check": { "type": "max_words", "in": "abstract", "value": 150 } },
+    { "id": "limitations", "title": "A limitations section", "quote": "Every paper has a section called Limitations.", "check": { "type": "sections", "names": [["Limitations", "Threats to validity"]] } },
+    { "id": "scope", "title": "About whether computed results can be repeated", "quote": "We publish work on whether, and why, computed results can or cannot be repeated by someone else.", "judge": { "question": "Is the paper mainly about whether computed results can be repeated by someone else?", "read": ["abstract"] } },
+    { "id": "abstract-evidence", "title": "The abstract gives its main number", "quote": "State the main result in the abstract as a number, not as an adjective.", "judge": { "question": "Does the abstract state the paper's main result as a specific number or percentage?", "read": ["abstract"] } },
+    { "id": "claims", "title": "Causes are tested, not assumed", "quote": "If you say one thing caused another, the paper must describe the test that shows it.", "judge": { "question": "For each cause the main text names for its results, does it describe a test that isolates that cause? If one cause has no such test, the rule is broken: quote the sentence that names it.", "read": ["body"] } }
+  ]
+}

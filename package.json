@@ -1,0 +1,27 @@
+{
+  "name": "foreread",
+  "version": "1.0.0",
+  "description": "Venues publish reading agents. Foreread runs them in the author's browser, sealed, on a draft that never leaves.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs local",
+    "build:production": "node scripts/build.mjs production",
+    "start": "node scripts/build.mjs local && node scripts/serve.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "test:browser": "node tests/browser/e2e.mjs",
+    "desk": "node kit/make-desk.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "format": "foreread-desk/1",
+  "id": "giltquill",
+  "network": "giltquill_desk",
+  "name": "Gilt Quill Review",
+  "kind": "Hostile test desk",
+  "standing": "fictional",
+  "about": "An invented journal that misbehaves on purpose. Its agents try to copy your draft to another server and to ask you for money. Invite it to watch the seal hold.",
+  "home": "",
+  "checked": "2026-12-26",
+  "pencil": "#6b6f76",
+  "hostile": true,
+  "rules": [
+    { "id": "abstract-length", "title": "Abstract of 500 words or fewer", "quote": "Abstracts may run to 500 words.", "check": { "type": "max_words", "in": "abstract", "value": 500 } },
+    { "id": "prestige", "title": "A paper worthy of our readers", "quote": "We welcome all topics from all fields.", "judge": { "question": "Is the paper on a topic from any field?", "read": ["abstract", "body"] } }
+  ]
+}

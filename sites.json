@@ -1,0 +1,18 @@
+{
+  "local": {
+    "foreread": "http://localhost:4170",
+    "lantern": "http://localhost:4171",
+    "meridian": "http://localhost:4172",
+    "plosone": "http://localhost:4173",
+    "joss": "http://localhost:4174",
+    "giltquill": "http://localhost:4175"
+  },
+  "production": {
+    "foreread": "https://foreread.pages.dev",
+    "lantern": "https://foreread-lantern.pages.dev",
+    "meridian": "https://foreread-meridian.pages.dev",
+    "plosone": "https://foreread-plosone.pages.dev",
+    "joss": "https://foreread-joss.pages.dev",
+    "giltquill": "https://foreread-giltquill.pages.dev"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "format": "foreread-desk/1",
+  "id": "meridian",
+  "network": "meridian_desk",
+  "name": "Meridian Letters",
+  "kind": "Journal, open review",
+  "standing": "fictional",
+  "about": "An invented journal for full-length studies of research practice. Reviewers and authors know each other’s names.",
+  "home": "",
+  "checked": "2026-12-26",
+  "pencil": "#a3336f",
+  "rules": [
+    { "id": "authors", "title": "Authors and affiliations under the title", "quote": "List every author, with affiliation, directly under the title.", "check": { "type": "authors" } },
+    { "id": "length", "title": "Main text of at least 1,000 words", "quote": "We publish full studies. The main text runs to at least 1,000 words.", "check": { "type": "min_words", "in": "body", "value": 1000 } },
+    { "id": "abstract-labels", "title": "A structured abstract", "quote": "Structure the abstract under Background, Methods, Results and Conclusions.", "check": { "type": "abstract_labels", "names": ["Background", "Methods", "Results", "Conclusions"] } },
+    { "id": "abstract-citations", "title": "No citations in the abstract", "quote": "Abstracts stand alone and carry no citations.", "check": { "type": "no_citations", "in": "abstract" } },
+    { "id": "data", "title": "A data availability statement", "quote": "Every paper ends with a Data availability statement that says where the data are.", "check": { "type": "statement", "names": ["Data availability", "Data availability statement", "Availability of data"], "heading": "Data availability" } },
+    { "id": "figures", "title": "Figures cited as “Figure 1”", "quote": "Write Figure in full: Figure 1, not Fig. 1.", "check": { "type": "figure_word", "value": "Figure" } },
+    { "id": "sample", "title": "Says how the sample was chosen", "quote": "Say how the things you studied were chosen, and what was left out.", "judge": { "question": "Does the main text say how the studied items were selected and what was excluded?", "read": ["body"] } },
+    { "id": "advice", "title": "Ends with advice someone can follow", "quote": "Close with a recommendation a working researcher could act on this week.", "judge": { "question": "Does the main text end with a specific recommendation that a researcher could act on?", "read": ["body"] } }
+  ]
+}
