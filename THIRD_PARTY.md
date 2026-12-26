@@ -5,6 +5,7 @@
 | HOCON parser from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) (unchanged, apart from one comment that turns off type checking) | `runtime/vendor/hocon.js` | Apache-2.0, text in `runtime/vendor/LICENSE-APACHE-2.0.txt` |
 | Literata typeface | `assets/fonts/literata*.woff2` | SIL Open Font License 1.1, text beside it |
 | Schibsted Grotesk typeface | `assets/fonts/schibsted-grotesk.woff2` | SIL Open Font License 1.1, text beside it |
+| Geist, Newsreader and IBM Plex Mono typefaces | `frontend/assets/fonts/` | SIL Open Font License 1.1, texts beside them |
 
 Everything else in the published sites was written for this project. TypeScript, Playwright and axe-core are used for checking only and are not published.
 

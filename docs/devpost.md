@@ -2,6 +2,9 @@
 
 *Let a journal's desk read your draft before you send it.*
 
+Live site: https://foreread.pages.dev
+Code: https://github.com/melvint-comp/foreread
+
 ## The problem
 
 Every journal and workshop has its own rules: how long, which sections, whether your name may appear, what counts as evidence. You learn which ones you broke after you submit. Then you rework the paper for the next venue. One survey put formatting at a median of 14 hours per manuscript, and papers took a median of two attempts.

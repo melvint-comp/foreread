@@ -27,6 +27,7 @@ None of these depends on a model following instructions. The controls are in cod
 ## What is not protected
 
 - **The model provider sees what it is sent.** That includes the parts of the draft you lend and your questions. A model on your own computer avoids this.
+- **CiteGuard passes the DOIs on.** Its hidden frame looks them up at OpenAlex and Crossref. A browser does not show a page what another site's frame does, so Foreread's record lists what went to CiteGuard, not what CiteGuard did next.
 - **The desk's host learns that you fetched its files**, as with any web page: your address and the time. It does not receive the draft or its title.
 - **The key is kept in this site's local storage.** Someone with access to the browser profile, or a malicious extension, can read it. Use a key with a spending limit.
 - **Judgements can be wrong.** A real quotation can be misread.

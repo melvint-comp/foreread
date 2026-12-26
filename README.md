@@ -4,6 +4,8 @@
 
 Venues publish the agents that check a paper. Foreread runs those agents in your browser, on your draft. They come to the draft; the draft never goes to them.
 
+**Live: [foreread.pages.dev](https://foreread.pages.dev)**
+
 ![A draft in Foreread, with a venue's note tied to the words it is about](docs/screenshots/2-notes.png)
 
 ## The problem
@@ -26,7 +28,7 @@ Opens Word, LaTeX, Markdown and plain text. Nothing is uploaded.
 
 ## Try it
 
-You need Node 22 or later. There is nothing else to install.
+Open [foreread.pages.dev](https://foreread.pages.dev). To run it on your own computer you need Node 22 or later. There is nothing else to install.
 
 ```
 npm start
