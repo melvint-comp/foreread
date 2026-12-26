@@ -33,7 +33,7 @@ runtime.router = new Router({ baseUrl: "https://openrouter.ai/api/v1", model: "o
 const answer = await runtime.ask("Something with lentils?", { onText: (words) => page.append(words) });
 ```
 
-`consent` receives `{ kind, origin, url, network, purpose, text, requestedBy }` and returns `{ allow, remember?, grants? }`. `confirm` receives the exact arguments and returns true or false.
+`consent` receives `{ kind, origin, url, network, purpose, text, requestedBy }` and returns `{ allow, remember?, grants? }`. `requestedBy` is null when the visitor asked, and otherwise `{ agent, origin }`: publishers choose their agents' names, so show the origin too. `confirm` receives the exact arguments and returns true or false.
 
 ## Borrow someone else's agents without trusting them
 

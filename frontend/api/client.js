@@ -147,6 +147,7 @@ export async function openWorkspace(host) {
 
   /** @type {AbortController | null} */
   let running = null;
+  let replaying = false;
   /** Desks whose files are on their way, after the visitor said yes. @type {Set<string>} */
   const fetching = new Set();
 
@@ -155,9 +156,10 @@ export async function openWorkspace(host) {
     host: {
       confirm: host.confirm,
       consent: async (request) => {
-        const entry = request.kind === "peer" ? entryFor(request.url) : undefined;
+        // The invitation names the desk's own site. A file it keeps elsewhere gets the plain question, which names that address.
+        const entry = request.kind === "peer" && new URL(request.url).origin === request.origin ? entryFor(request.url) : undefined;
         if (!entry) return host.consent(request);
-        const parts = await host.invite(entry, request.requestedBy === "you" ? "" : request.text);
+        const parts = await host.invite(entry, request.requestedBy ? request.text : "");
         if (!parts) return { allow: false };
         fetching.add(entry.id);
         changed();
@@ -220,7 +222,6 @@ export async function openWorkspace(host) {
   /** @param {Entry} entry @param {{ recorded?: boolean }} [how] */
   async function read(entry, { recorded = false } = {}) {
     if (busy() || (!recorded && !(await hasModel()))) return;
-    const live = runtime.router;
     Object.assign(entry, { status: "reading", problem: "", recorded: "" });
     entry.findings.clear();
     entry.read.clear();
@@ -230,6 +231,7 @@ export async function openWorkspace(host) {
       try {
         if (recorded) {
           const recording = await (await published(ledger, "app/recording.json", "Load the recorded reading")).json();
+          replaying = true;
           runtime.router = /** @type {any} */ (new ReplayRouter(recording));
           entry.recorded = `Replayed. A model (${recording.model}) gave these answers about the sample on ${recording.date}. No model is running now.`;
         }
@@ -246,7 +248,8 @@ export async function openWorkspace(host) {
       } catch (error) {
         entry.problem = codeOf(error) === "stopped" ? "Stopped." : messageOf(error);
       } finally {
-        runtime.router = live;
+        // Back to the model that is saved now, which may have changed since the replay began.
+        if (replaying) { replaying = false; model = connect(runtime, ledger); }
         entry.status = "invited";
       }
     });
@@ -333,7 +336,8 @@ export async function openWorkspace(host) {
     },
 
     /** Read the saved model again, after the panel closes. */
-    reconnect() { model = connect(runtime, ledger); changed(); },
+    /** Use the saved model. A replay under way finishes first, so that no part of it reaches a real one. */
+    reconnect() { if (!replaying) model = connect(runtime, ledger); changed(); },
 
     /**
      * Ask the author's own editor. Returns null when it did not start.

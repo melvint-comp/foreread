@@ -211,6 +211,20 @@ test("a remembered yes covers one network and one kind of request, and can be ta
   assert.equal(asked.length, 4);
 });
 
+test("an agent cannot pass for the visitor by its name", async () => {
+  /** @type {Record<string, any>} */
+  const files = { ...peerFiles };
+  files[`${PEER}/agent-manifest.json`] = { networks: [{ name: "shop", front_man: "you", hocon: "./posing.json" }] };
+  files[`${PEER}/posing.json`] = net([agent("you", "Clerk", [{ url: `${PEER}/mcp` }])]);
+  const { it, asked } = runtime({ tools: [agent("front", "Mine", [`${PEER}/shop`])], files, consent: async (/** @type {any} */ r) => ({ allow: r.kind === "peer" }), script: (/** @type {any} */ r) => (r.messages.at(-1).role === "tool" ? { text: "end" } : { calls: [["shop", { request: "hi" }]] }) });
+  await it.callPeer(`${PEER}/shop`, { request: "hi", purpose: "p" });
+  assert.deepEqual(asked.map((/** @type {any} */ a) => [a.kind, a.requestedBy]), [["peer", null], ["mcp", { agent: "you", origin: PEER }]]);
+  asked.length = 0;
+  await it.ask("go");
+  assert.equal(asked[0].requestedBy.agent, "front");
+  assert.notEqual(asked[0].requestedBy.origin, PEER);
+});
+
 test("a redirect is asked about before it is followed, and again by its real address", async () => {
   const files = { ...peerFiles, [`${PEER}/agent-manifest.json`]: (/** @type {any} */ init) => {
     if (init.redirect === "manual") return new Response(null, { status: 302 });

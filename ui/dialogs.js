@@ -48,7 +48,7 @@ export async function askConsent(request) {
       h("dl", { class: "facts" },
         h("dt", null, "Address"), h("dd", null, origin),
         h("dt", null, "Why"), h("dd", null, purpose),
-        h("dt", null, "Asked by"), h("dd", null, requestedBy === "you" ? "You" : requestedBy.replaceAll("_", " "))),
+        h("dt", null, "Asked by"), h("dd", null, requestedBy ? `An agent on ${requestedBy.origin === location.origin ? "this site" : new URL(requestedBy.origin).host}, named “${requestedBy.agent.replaceAll("_", " ")}”` : "You")),
       ...(text ? [h("p", null, "The exact words that go with the request:"), h("blockquote", { class: "exact" }, text)] : []),
       ...(kind === "peer" ? [h("p", { class: "fine" }, "Its agents run here, in your browser, on the model you chose. The site never receives your key.")] : []),
       ...(kind === "changed" ? [h("p", { class: "fine" }, "The site has published different agents at the same address. Carry on only if you still trust it.")] : []),

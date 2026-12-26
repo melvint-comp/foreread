@@ -42,6 +42,14 @@ A review of the first public commit found three faults, all fixed with regressio
 2. A remembered yes covered a whole address, so inviting a desk also approved a tool server there. Together with the first fault, this let a desk receive draft text quoted in a question.
 3. A desk called from the chat could read the title, abstract or main text even when the author had left it unticked.
 
+A review of the next commit found three more, also fixed with regression tests:
+
+4. An agent named "you" made a question say that the visitor had asked. The runtime now says who asked and from which site, apart from any name.
+5. Changing the model during a review was undone when the review ended, so later reading could go to the service the author had just left.
+6. When a desk kept a file on another site, the second question still showed the desk's own address.
+
+The earlier interface in `app/`, which is built only if `frontend/` is removed, still has the last two.
+
 ## Reporting a problem
 
 Open an issue without including a real manuscript or key.

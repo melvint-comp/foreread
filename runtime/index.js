@@ -26,8 +26,9 @@ export { buildNetwork, parseDocument } from "./network.js";
  * @typedef {import("./actions.js").Action} Action
  * @typedef {{
  *   kind: "peer" | "redirect" | "changed" | "mcp" | "mcp-call", origin: string, url: string, network: string,
- *   purpose: string, text: string, requestedBy: string, sealed?: boolean,
+ *   purpose: string, text: string, requestedBy: Asker | null, sealed?: boolean,
  * }} ConsentRequest
+ * @typedef {{ agent: string, origin: string }} Asker  The agent that asked and the site that published it; null when the visitor did.
  * @typedef {{ allow: boolean, remember?: boolean, grants?: any }} ConsentAnswer
  * @typedef {{ consent: (request: ConsentRequest) => Promise<ConsentAnswer>, confirm: import("./actions.js").Confirm }} Host
  * @typedef {{ sealed: boolean, lend?: Action[], sly?: Record<string, unknown>, preface?: string }} PeerTerms
@@ -126,7 +127,7 @@ export class Runtime {
    */
   async callPeer(url, { request, purpose, sly = {}, signal, onEvent }) {
     return this.#start({ signal, sly, onEvent }, async (run) => {
-      const site = await this.#openPeer(url, this.site, run, { request, purpose, requestedBy: "you" });
+      const site = await this.#openPeer(url, this.site, run, { request, purpose, requestedBy: null });
       return this.#runPeer(site, request, { ...run, sly });
     });
   }
@@ -136,7 +137,7 @@ export class Runtime {
    * @param {string} url @param {{ purpose: string, signal?: AbortSignal }} options
    */
   async meet(url, { purpose, signal }) {
-    return this.#start({ signal, sly: {} }, (run) => this.#openPeer(url, this.site, run, { request: "", purpose, requestedBy: "you" }));
+    return this.#start({ signal, sly: {} }, (run) => this.#openPeer(url, this.site, run, { request: "", purpose, requestedBy: null }));
   }
 
   /**
@@ -146,7 +147,7 @@ export class Runtime {
    */
   async useShared(url, { action, calls, purpose, signal, onResult }) {
     return this.#start({ signal, sly: {} }, async (run) => {
-      const site = await this.#openPeer(url, this.site, run, { request: calls.map((c) => Object.values(c).join(" ")).join("\n"), purpose, requestedBy: "you", bridge: true });
+      const site = await this.#openPeer(url, this.site, run, { request: calls.map((c) => Object.values(c).join(" ")).join("\n"), purpose, requestedBy: null, bridge: true });
       if (!site.bridge) throw new RuntimeFault("bridge-unavailable", site.bridgeNote || `${site.origin} shares no actions with this page.`);
       for (const [i, args] of calls.entries()) {
         try {
@@ -229,7 +230,7 @@ export class Runtime {
    * validate, agree terms. Everything that can fail before contact fails before contact.
    *
    * @param {string} ref @param {Site} from @param {Run} run
-   * @param {{ request: string, purpose: string, requestedBy: string, bridge?: boolean }} why
+   * @param {{ request: string, purpose: string, requestedBy: Asker | null, bridge?: boolean }} why
    * @returns {Promise<Site>}
    */
   async #openPeer(ref, from, run, { request, purpose, requestedBy, bridge = false }) {
@@ -523,7 +524,7 @@ export class Runtime {
       description: `Asks the agents published at ${origin}. The visitor is asked first and sees your exact words, so be brief and leave out anything private.`,
       parameters: REQUEST_SCHEMA,
       run: async ({ request }) => {
-        const peer = await this.#openPeer(url, site, run, { request, purpose: `Ask ${label} a question`, requestedBy: agent.name });
+        const peer = await this.#openPeer(url, site, run, { request, purpose: `Ask ${label} a question`, requestedBy: { agent: agent.name, origin: site.origin } });
         /** @type {Record<string, unknown>} */
         const back = {};
         const inside = { ...run, sly: pick(run.sly, ruleFor(agent.allow, "to_downstream")), returned: back };
@@ -539,7 +540,7 @@ export class Runtime {
     const target = new URL(ref.url, `${site.base}/`);
     const own = target.origin === this.site.origin;
     this.#checkPolicy(target);
-    const about = { origin: target.origin, url: target.href, network: target.pathname, requestedBy: agent.name };
+    const about = { origin: target.origin, url: target.href, network: target.pathname, requestedBy: { agent: agent.name, origin: site.origin } };
     run.budget.spend("remoteCalls");
     if (!own) await this.#consent(run, { kind: "mcp", ...about, purpose: "List the tools this server offers", text: "" });
     const client = new McpClient(target.href, this.ledger);

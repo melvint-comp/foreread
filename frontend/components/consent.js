@@ -33,7 +33,7 @@ export async function askConsent({ kind, origin, network, purpose, text, request
       h("dl", { class: "facts" },
         h("dt", null, "Address"), h("dd", { class: "num" }, origin),
         h("dt", null, "Why"), h("dd", null, purpose),
-        h("dt", null, "Asked by"), h("dd", null, requestedBy === "you" ? "You" : requestedBy.replaceAll("_", " "))),
+        h("dt", null, "Asked by"), h("dd", null, requestedBy ? `An agent on ${requestedBy.origin === location.origin ? "this site" : new URL(requestedBy.origin).host}, named “${requestedBy.agent.replaceAll("_", " ")}”` : "You")),
       ...(text ? [h("p", null, "The exact words that go with the request:"), h("blockquote", { class: "exact num", tabindex: "0" }, text)] : []),
       NOTE[kind] ? h("p", { class: "fine" }, NOTE[kind]) : null,
       REMEMBER[kind] ? h("label", { class: "tick" }, remember, REMEMBER[kind]) : null,

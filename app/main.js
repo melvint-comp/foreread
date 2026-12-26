@@ -61,7 +61,7 @@ const host = {
   confirm: askConfirm,
   consent: (request) => {
     const entry = request.kind === "peer" ? entryFor(request.url) : null;
-    return entry ? invite(entry, request.requestedBy === "you" ? "" : request.text) : askConsent(request);
+    return entry ? invite(entry, request.requestedBy ? request.text : "") : askConsent(request);
   },
 };
 

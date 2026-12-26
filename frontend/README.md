@@ -12,7 +12,7 @@ The interface for the workspace and for each desk's own page. Everything it need
 | `assets/fonts/` | Geist, Newsreader and IBM Plex Mono, with their licences (SIL Open Font License 1.1). |
 | `mount.mjs` | Copies the above into a built site and writes its `index.html`. |
 
-`node frontend/tests/typing.mjs` types into the served site and checks that the draft gains exactly what was typed. The project's own browser tests run against this interface unchanged.
+`node frontend/tests/typing.mjs` types into the served site and checks that the draft gains exactly what was typed. `node frontend/tests/trust.mjs` checks that a changed model stays changed and that a question names the site it is about. The project's own browser tests run against this interface unchanged.
 
 ## Keyboard
 
