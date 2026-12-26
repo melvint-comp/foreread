@@ -8,6 +8,8 @@ import { fromTex, wordToMarkdown } from "../engine/import.js";
 import { draftContext, lendTo, overreaches } from "../engine/reading.js";
 import { deskManifest, deskNetwork } from "../kit/network.mjs";
 import { buildNetwork } from "../runtime/index.js";
+import { deskAddress, termsFor } from "../app/guests.js";
+import { newEntry, state } from "../app/state.js";
 
 const sample = await readFile(new URL("../app/sample.md", import.meta.url), "utf8");
 const draft = parseDraft(sample);
@@ -113,6 +115,34 @@ test("“missing” is refused until every part was read, and unlent parts stay 
   assert.equal(/** @type {any} */ (write.execute(missing, ctx(sly))).filed, true);
   assert.equal(/** @type {any} */ (read.execute({ part: "authors" }, ctx(sly))).lent, false);
   assert.throws(() => write.execute({ rule_id: "claims", verdict: "missing", note: "Nothing about causes." }, ctx(sly)), /not lent/);
+});
+
+test("the author's choice holds even when the run carries more of the draft than was ticked", async () => {
+  const { read, write, sly } = await pen(["abstract"]);
+  const wide = { ...sly, draft_body: "The changes were caused by new default settings in statistical packages." };
+  assert.equal(/** @type {any} */ (read.execute({ part: "body" }, ctx(wide))).lent, false);
+  assert.equal(/** @type {any} */ (read.execute({ part: "abstract" }, ctx(wide))).lent, true);
+  assert.throws(() => write.execute({ rule_id: "claims", verdict: "broken", quote: "The changes were caused by new default settings", note: "Read without leave." }, ctx(wide)), /not in the parts/);
+  assert.throws(() => write.execute({ rule_id: "claims", verdict: "missing", note: "Nothing about causes." }, ctx(wide)), /not lent/);
+});
+
+test("an invited desk is sealed by our record of it, never by its own word", async () => {
+  const file = JSON.parse(await readFile(new URL("../desks/lantern.json", import.meta.url), "utf8"));
+  const url = "https://desk.example/lantern_desk";
+  const peer = (/** @type {any} */ manifest, /** @type {any} */ desk = { ...file, home: "https://desk.example/", rules: file.rules.map((/** @type {any} */ r) => ({ ...r, source: "https://desk.example/" })) }) => /** @type {any} */ ({ url, manifest, hash: "h", readJson: async () => desk });
+  const flag = { "x-foreread-desk": "./desk.json" };
+  assert.equal(deskAddress("https://desk.example/%6Cantern_desk/?x#y"), url, "an address is spelt one way");
+  state.entries = [newEntry({ id: "lantern", url, name: "Lantern" }, 0)];
+  await assert.rejects(termsFor(peer({}), {}), /does not say it is a desk/);
+  await assert.rejects(termsFor(peer({ "x-foreread-desk": true }), {}), /does not say it is a desk/);
+  await assert.rejects(termsFor(peer(flag, { format: "something else" }), {}));
+  assert.equal(state.entries[0].desk, null, "a refused desk leaves nothing behind");
+  const terms = await termsFor(peer(flag), { parts: ["abstract"] });
+  assert.equal(terms?.sealed, true);
+  assert.deepEqual(state.entries[0].parts, ["abstract"]);
+  state.entries = [];
+  assert.equal((await termsFor(peer(flag), {}))?.sealed, true, "a desk that was never listed is sealed too");
+  assert.equal(await termsFor(peer({}), {}), null, "an ordinary partner keeps the ordinary terms");
 });
 
 test("a quote from a part that was not lent is refused, and only the desk's judged rules can be filed", async () => {

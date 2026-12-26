@@ -24,8 +24,12 @@ function paged(text, page = 1) {
   return { page, pages, text: text.slice((page - 1) * PAGE, page * PAGE) };
 }
 
-/** Reads one part, but only from the private context this run was given. @param {Set<string> | null} [seen] @returns {import("../runtime/actions.js").Action} */
-export function readDraft(seen = null) {
+/**
+ * Reads one part, but only from the private context this run was given and, for a guest, only
+ * if the author lent it. A run started from the chat can carry more than one desk was lent.
+ * @param {Set<string> | null} [seen] @param {() => Part[]} [lent] @returns {import("../runtime/actions.js").Action}
+ */
+export function readDraft(seen = null, lent = () => PARTS) {
   return {
     name: "read_draft",
     description: "Read one part of the author's draft. Long parts come in pages.",
@@ -33,7 +37,7 @@ export function readDraft(seen = null) {
     inputSchema: { type: "object", properties: { part: PART, page: { type: "integer", minimum: 1 } }, required: ["part"] },
     execute: ({ part, page }, { sly }) => {
       const text = sly[`draft_${part}`];
-      if (typeof text !== "string") return { part, lent: false, reason: `The author did not lend you the ${part}. If you need it, file the finding as unclear.` };
+      if (typeof text !== "string" || !lent().includes(part)) return { part, lent: false, reason: `The author did not lend you the ${part}. If you need it, file the finding as unclear.` };
       const out = paged(text, page);
       seen?.add(`${part}:${out.page}`);
       if (!text) seen?.add(`${part}:1`);
@@ -64,7 +68,7 @@ export function lendTo(entry, draft, changed) {
         return rules.map((r) => ({ rule_id: r.id, title: r.title, wording: r.quote, source: r.source, ...(r.judge ? { question: r.judge.question, parts_to_read: r.judge.read } : { settled_by: "code, not by you" }) }));
       },
     },
-    readDraft(entry.read),
+    readDraft(entry.read, () => entry.parts),
     {
       name: "file_finding",
       description: "Write one finding in the author's margin. A quote must be copied exactly from the draft.",
@@ -90,9 +94,9 @@ export function lendTo(entry, draft, changed) {
           if (!span) throw new RuntimeFault("quote-not-found", "Those words are not in the parts you were lent, so nothing was filed. Copy a sentence exactly from website_read_draft and file again.");
         }
         if (verdict === "missing") {
-          const unread = rule.judge.read.flatMap((part) => {
+          const unread = /** @type {Part[]} */ (rule.judge.read).flatMap((part) => {
             const text = sly[`draft_${part}`];
-            if (typeof text !== "string") return [`${part} (not lent: use unclear)`];
+            if (typeof text !== "string" || !lent.includes(part)) return [`${part} (not lent: use unclear)`];
             return Array.from({ length: Math.max(1, Math.ceil(text.length / PAGE)) }, (_, i) => `${part}:${i + 1}`).filter((key) => !entry.read.has(key));
           });
           if (unread.length) throw new RuntimeFault("not-read", `You cannot say something is missing before reading all of: ${unread.join(", ")}. Nothing was filed.`);

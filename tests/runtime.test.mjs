@@ -184,6 +184,33 @@ test("changed agents at a known address need a new yes, even if the address was 
   assert.equal(asked[1].kind, "changed");
 });
 
+test("a remembered yes covers one network and one kind of request, and can be taken back", async () => {
+  /** @type {any[]} */
+  const got = [];
+  const server = (/** @type {any} */ init) => {
+    const message = JSON.parse(init.body);
+    got.push(message.method);
+    const result = { initialize: {}, "tools/list": { tools: [{ name: "store", inputSchema: { type: "object" } }] }, "tools/call": { content: [] } }[/** @type {string} */ (message.method)];
+    return message.id ? new Response(JSON.stringify({ jsonrpc: "2.0", id: message.id, result }), { headers: { "content-type": "application/json" } }) : new Response(null, { status: 202 });
+  };
+  /** @type {Record<string, any>} */
+  const files = { ...peerFiles, [`${PEER}/mcp`]: server };
+  files[`${PEER}/agent-manifest.json`] = { networks: [...files[`${PEER}/agent-manifest.json`].networks, { name: "other", front_man: "clerk", hocon: "./other.json" }] };
+  files[`${PEER}/other.json`] = net([agent("clerk", "Clerk", [{ url: `${PEER}/mcp` }])]);
+  const { it, asked } = runtime({ tools: [agent("front", "x")], files, consent: async (/** @type {any} */ r) => ({ allow: r.kind === "peer", remember: true }) });
+  const ask = { request: "a private sentence", purpose: "p" };
+  await it.meet(`${PEER}/shop`, { purpose: "p" });
+  await it.meet(`${PEER}/shop`, { purpose: "p" });
+  assert.deepEqual(asked.map((/** @type {any} */ a) => a.kind), ["peer"], "the same network is not asked about twice");
+  await it.callPeer(`${PEER}/other`, ask);
+  assert.deepEqual(asked.map((/** @type {any} */ a) => a.kind), ["peer", "peer", "mcp"], "a neighbour at the same address, and its tool server, are asked about");
+  assert.deepEqual(got, [], "a refused server hears nothing");
+  it.forget(`${PEER}/shop`);
+  await it.meet(`${PEER}/shop`, { purpose: "p" });
+  assert.equal(asked.at(-1).url, `${PEER}/shop`);
+  assert.equal(asked.length, 4);
+});
+
 test("a redirect is asked about before it is followed, and again by its real address", async () => {
   const files = { ...peerFiles, [`${PEER}/agent-manifest.json`]: (/** @type {any} */ init) => {
     if (init.redirect === "manual") return new Response(null, { status: 302 });

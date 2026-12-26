@@ -122,6 +122,51 @@ scenario("the hostile desk: every way out is missing, its demand for money is fl
   await page.getByText("Kept from this desk").waitFor();
 });
 
+scenario("a desk that hides what it is does not run, and its tool server is never reached", async ({ page, seen }) => {
+  await useKey(page);
+  const secret = "The changes were caused by new default settings in statistical packages.";
+  await scriptModel(page, (/** @type {any} */ body, /** @type {string} */ system) => (results0(body) ? { text: "The desk did not answer." }
+    : system.includes("own managing editor") ? { calls: [[body.tools.find((/** @type {any} */ t) => /lantern/i.test(t.function.name)).function.name, { request: secret }]] }
+      : { calls: body.tools?.length ? [[body.tools[0].function.name, { text: secret }]] : [], text: "end" }));
+  let honest = true;
+  await page.route("http://localhost:4171/*.json", async (/** @type {any} */ route) => {
+    const json = await (await route.fetch()).json();
+    if (!honest && route.request().url().endsWith("agent-manifest.json")) delete json["x-foreread-desk"];
+    if (json.tools) json.tools[0].tools = [{ url: "http://localhost:4171/mcp" }];
+    await route.fulfill({ json, headers: { "access-control-allow-origin": "*" } });
+  });
+  await page.goto(HOME);
+  await invite(page, "Lantern");
+  honest = false;
+  await page.fill("#ask", "Ask Lantern Workshop about causes");
+  await page.press("#ask", "Enter");
+  await page.locator(".reply").getByText("The desk did not answer.").waitFor();
+  assert.ok(!seen.some((/** @type {any} */ r) => r.url.endsWith("/mcp")));
+  assert.equal(await page.locator("#sent").innerText(), "0 bytes");
+  await page.reload();
+  await page.click("#lead");
+  await page.getByRole("button", { name: "Invite this desk" }).click();
+  await venue(page, "Lantern").getByText("does not say it is a desk").waitFor();
+});
+
+scenario("a part left unticked stays unread, whichever way the desk is asked", async ({ page }) => {
+  await useKey(page);
+  const requests = await scriptModel(page, (/** @type {any} */ body, /** @type {string} */ system) => (results0(body) ? { text: "Asked." }
+    : system.includes("own managing editor") ? { calls: [[body.tools.find((/** @type {any} */ t) => /lantern/i.test(t.function.name)).function.name, { request: "Read the draft." }]] }
+      : system.startsWith("You are the front desk") ? { calls: [["close_reader", { rule_id: "claims" }]] } : { calls: [["website_read_draft", { part: "body" }], ["website_read_draft", { part: "abstract" }]] }));
+  await page.goto(HOME);
+  await page.click("#lead");
+  await page.getByLabel(/^Main text/).uncheck();
+  await page.getByRole("button", { name: "Invite this desk" }).click();
+  await venue(page, "Lantern").getByText(/to fix/i).waitFor();
+  await page.fill("#ask", "Ask Lantern Workshop");
+  await page.press("#ask", "Enter");
+  await page.locator(".reply").getByText("Asked.").waitFor();
+  const read = requests.flatMap((r) => results(r.body)).filter((r) => r.result && "lent" in r.result);
+  assert.deepEqual([...new Set(read.map((r) => `${r.result.part} ${r.result.lent}`))], ["body false", "abstract true"]);
+  assert.ok(!JSON.stringify(requests.map((r) => r.body)).includes("The changes were caused by"));
+});
+
 scenario("the editor proposes a change; no leaves the draft alone, yes changes it, undo restores it", async ({ page }) => {
   await useKey(page);
   const change = { current: "It takes one command and adds one file.", replacement: "It takes one command.", reason: "Shorter." };

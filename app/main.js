@@ -1,12 +1,12 @@
 import { Ledger, Runtime, codeOf, messageOf } from "../runtime/index.js";
-import { readDesk } from "../engine/desk.js";
 import { PARTS, countWords, referencesOf, textOf } from "../engine/draft.js";
 import { openManuscript } from "../engine/import.js";
 import { ask, askConfirm, askConsent, toast } from "../ui/dialogs.js";
 import { $, h, prose, size } from "../ui/dom.js";
 import { finishOpenRouter, loadProfile, openModelPanel, routerFor } from "../ui/model.js";
-import { draftContext, lendTo } from "../engine/reading.js";
+import { draftContext } from "../engine/reading.js";
 import { ownActions } from "./actions.js";
+import { deskAddress, entryFor, termsFor } from "./guests.js";
 import { drawPage } from "./page-view.js";
 import { RecordingRouter, ReplayRouter } from "./replay.js";
 import { changed, clashes, invited, keptDraft, newEntry, onChange, setDraft, standing, state, tally } from "./state.js";
@@ -30,9 +30,6 @@ const pins = {
 };
 
 /* ---------- Desks ---------- */
-
-/** @param {string} url */
-const entryFor = (url) => state.entries.find((e) => e.url === url);
 
 /** A desk's consent card: what it may read, and that nothing goes back. @param {Entry} entry @param {string} text */
 async function invite(entry, text) {
@@ -68,22 +65,6 @@ const host = {
   },
 };
 
-/** The runtime has fetched and validated a peer. If it is a desk, seal it and lend it the draft. @param {import("../runtime/index.js").Peer} peer @param {any} grants */
-async function onPeer(peer, grants) {
-  const file = peer.manifest["x-foreread-desk"];
-  if (typeof file !== "string") return null;
-  const desk = readDesk(await peer.readJson(file));
-  const entry = entryFor(peer.url);
-  if (!entry) return null;
-  entry.desk = desk;
-  entry.name = desk.name;
-  entry.hash = peer.hash;
-  if (grants?.parts) entry.parts = grants.parts;
-  entry.read = new Set();
-  changed();
-  return { sealed: true, lend: lendTo(entry, () => state.draft, changed) };
-}
-
 /** @param {Entry} entry */
 async function meet(entry) {
   state.active = entry.id;
@@ -104,7 +85,7 @@ async function meet(entry) {
 
 /** @param {Entry} entry */
 function sendAway(entry) {
-  runtime.remembered.delete(new URL(entry.url).origin);
+  runtime.forget(entry.url);
   Object.assign(entry, newEntry(entry, entry.slot));
   changed();
 }
@@ -171,8 +152,8 @@ async function addDesk(address = "") {
   });
   if (typeof answer !== "string") return;
   try {
-    const url = new URL(answer);
-    const clean = `${url.origin}${url.pathname.replace(/\/$/, "")}`;
+    const clean = deskAddress(answer);
+    const url = new URL(clean);
     if (!entryFor(clean)) {
       runtime.added.add(url.origin);
       state.entries.push(newEntry({ id: `desk-${state.entries.length + 1}`, url: clean, name: url.host, home: url.origin, about: "Added by you." }, 5));
@@ -422,7 +403,7 @@ async function start() {
     ledger.fetch(`${base}/desks.json`, {}, { party: "site", purpose: "Load the list of desks" }).then((r) => r.json()),
     ledger.fetch(new URL("sample.md", import.meta.url).href, {}, { party: "site", purpose: "Load the sample draft" }).then((r) => r.text()),
   ]);
-  runtime = new Runtime({ base, manifest, network, actions: ownActions(), host, ledger, onPeer, pins });
+  runtime = new Runtime({ base, manifest, network, actions: ownActions(), host, ledger, onPeer: termsFor, pins });
   // ?only=lantern,meridian shows part of the list. ?desk=<address> comes from a desk's own page.
   const link = new URL(location.href).searchParams;
   const only = link.get("only")?.split(",");

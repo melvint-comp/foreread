@@ -76,7 +76,7 @@ export class Runtime {
     this.router = null;
     /** Origins the visitor added by hand: an explicit choice to widen the site's own list. */
     this.added = new Set();
-    /** Origins the visitor allowed until the tab closes. */
+    /** What the visitor allowed until the tab closes: one kind of request, to one address. */
     this.remembered = new Map();
     /** @type {import("./model.js").Message[]} */
     this.history = [];
@@ -188,16 +188,24 @@ export class Runtime {
     return turn;
   }
 
+  /** Take back what the visitor allowed for one network or server. @param {string} url */
+  forget(url) {
+    for (const [key, { about }] of this.remembered) if (about === url) this.remembered.delete(key);
+  }
+
   /** @param {Run} run @param {ConsentRequest} request @returns {Promise<any>} The visitor's grants. */
   async #consent(run, request) {
-    if (request.kind !== "changed" && request.kind !== "redirect" && this.remembered.has(request.origin)) {
+    // A yes to a network is not a yes to a tool server, or to another network, at the same address.
+    const key = JSON.stringify([request.kind, request.origin, request.url]);
+    const earlier = this.remembered.get(key);
+    if (earlier && request.kind !== "changed" && request.kind !== "redirect") {
       this.ledger.add({ kind: "consent", origin: request.origin, summary: `Allowed earlier in this tab: ${request.purpose}` });
-      return this.remembered.get(request.origin);
+      return earlier.grants;
     }
     const answer = await this.#dialog(run.budget, () => this.host.consent(request));
     this.ledger.add({ kind: "consent", origin: request.origin, summary: `${answer.allow ? "You allowed" : "You declined"}: ${request.purpose}` });
     if (!answer.allow) throw new RuntimeFault("declined", `The visitor declined contact with ${request.origin}. Nothing was sent. Continue without it.`);
-    if (answer.remember) this.remembered.set(request.origin, answer.grants);
+    if (answer.remember) this.remembered.set(key, { about: request.url, grants: answer.grants });
     return answer.grants;
   }
 
