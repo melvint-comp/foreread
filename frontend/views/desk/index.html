@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+    <meta name="referrer" content="no-referrer">
+    <title>{{NAME}}: the reading desk</title>
+    <meta name="description" content="{{ABOUT}}">
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+    <link rel="agent-manifest" href="agent-manifest.json">
+    <link rel="stylesheet" href="frontend/tokens.css">
+    <link rel="stylesheet" href="frontend/components/components.css">
+    <link rel="stylesheet" href="frontend/views/desk/desk.css">
+    <script type="module" src="frontend/views/desk/desk.js"></script>
+  </head>
+  <body style="--venue: {{PENCIL}}">
+    <a class="skip" href="#rules-title">Skip to the rules</a>
+    <header class="bar">
+      <p class="brand"><img src="assets/icon.svg" alt="">Foreread desk</p>
+      <button type="button" class="quiet" id="model-button" data-focus="bar:model" data-wait disabled>Set up model</button>
+    </header>
+    <main>
+      <section class="about">
+        <h1>{{NAME}}</h1>
+        <p class="kind">{{KIND}}</p>
+        <p>{{ABOUT}}</p>
+        <p class="fine">{{STANDING}}</p>
+        <p><a class="primary" href="{{FOREREAD}}">Read your draft with this desk in Foreread</a></p>
+        <h2>Call this desk from another site</h2>
+        <p>Any agent site that follows the Open Agentic Web profile can run these agents in its own page. Give it this address:</p>
+        <p class="exact num" id="address">{{ADDRESS}}</p>
+        <p><button type="button" class="quiet small" id="copy" data-wait disabled>Copy address</button></p>
+        <p class="fine">Published files: <a href="agent-manifest.json">manifest</a>, <a href="desk.json">rules</a>. This desk contacts no other site and keeps nothing.</p>
+      </section>
+
+      <section aria-labelledby="rules-title">
+        <h2 id="rules-title" tabindex="-1">What this desk checks</h2>
+        <ol id="rules"><li class="skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></li></ol>
+      </section>
+
+      <section class="try" aria-labelledby="try-title">
+        <h2 id="try-title">Try it on a draft</h2>
+        <p class="fine">The draft stays in this tab. Rules that can be measured are measured as you type. Ask the desk to read it and its agents judge the rest.</p>
+        <div class="field"><label><span>Your draft</span><textarea id="draft" rows="10" placeholder="Paste a paper. Mark headings with ##." data-wait disabled></textarea></label></div>
+        <h2>Ask the desk</h2>
+        <section id="talk" aria-label="Answers from the desk" aria-live="polite" hidden></section>
+        <form id="ask-form" class="ask-form">
+          <label for="ask" class="sr">Your question to the desk</label>
+          <textarea id="ask" rows="1" placeholder="What do you require in an abstract?" data-wait disabled data-agent-check="input"></textarea>
+          <button type="submit" class="primary" id="send" data-wait disabled data-agent-check="send">Ask</button>
+          <button type="button" class="quiet" id="stop" hidden>Stop</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

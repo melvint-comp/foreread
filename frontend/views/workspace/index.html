@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+    <meta name="referrer" content="no-referrer">
+    <title>Foreread: let a journal’s desk read your draft without sending it</title>
+    <meta name="description" content="Each venue publishes its own reading agents. Foreread runs them in your browser, on your draft, so you learn what they would send back before you submit.">
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+    <link rel="agent-manifest" href="agent-manifest.json">
+    <link rel="stylesheet" href="frontend/tokens.css">
+    <link rel="stylesheet" href="frontend/components/components.css">
+    <link rel="stylesheet" href="frontend/views/workspace/workspace.css">
+    <script type="module" src="frontend/views/workspace/workspace.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#page">Skip to the draft</a>
+    <header class="bar">
+      <h1 class="brand"><img src="assets/icon.svg" alt="">Foreread</h1>
+      <button type="button" class="quiet" id="ledger-button" data-focus="bar:record" data-wait disabled>Sent<span class="long"> to other sites</span>: <span class="num" id="sent">0 bytes</span></button>
+      <button type="button" class="quiet" id="model-button" data-focus="bar:model" data-wait disabled>Set up model</button>
+    </header>
+
+    <main>
+      <section class="intro" id="opening">
+        <div>
+          <h2>Let the journal’s desk read your draft before you send it.</h2>
+          <p>Venues publish the agents that check a paper. Foreread runs them here, in your browser, so they come to your draft and your draft never goes to them.</p>
+        </div>
+        <p class="intro-do">
+          <button type="button" class="primary" id="lead" data-wait disabled>Invite a desk</button>
+          <button type="button" class="quiet" id="open-button" data-wait disabled>Open my own draft</button>
+        </p>
+      </section>
+
+      <div class="work">
+        <nav class="jump" aria-label="Parts of this page"><a href="#desks">Desks</a><a href="#margin">Notes</a><a href="#draft">Draft</a></nav>
+        <nav class="rail" id="desks" aria-label="Desks">
+          <h2>Desks</h2>
+          <ul id="rail"><li class="skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></li></ul>
+          <p class="rail-tools">
+            <button type="button" class="quiet" id="compare-button" data-focus="rail:compare" disabled>Compare desks</button>
+            <button type="button" class="link" id="add-button" data-focus="rail:add" data-wait disabled>Add a desk by address</button>
+          </p>
+          <h2>Reference check</h2>
+          <div id="outside"></div>
+        </nav>
+
+        <section class="sheet" id="draft" aria-label="Draft">
+          <div class="sheet-bar">
+            <p id="source">Opening the draft</p>
+            <p id="count" class="fine"></p>
+            <p class="sheet-do">
+              <button type="button" class="quiet small" id="undo-button" hidden></button>
+              <button type="button" class="quiet small" id="reopen-button" hidden>Open my own draft</button>
+              <button type="button" class="quiet small" id="save-button" data-wait disabled>Save a copy</button>
+            </p>
+          </div>
+          <article id="page" aria-label="Your draft, editable" tabindex="-1"><div class="skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></article>
+          <div class="dock">
+            <section id="talk" class="talk" aria-label="Your editor" aria-live="polite" tabindex="0" hidden></section>
+            <form id="ask-form" class="ask-form">
+              <label for="ask" class="sr">Ask your editor a question</label>
+              <textarea id="ask" rows="1" placeholder="Ask your editor a question" data-wait disabled data-agent-check="input"></textarea>
+              <button type="submit" class="primary" id="send" data-wait disabled data-agent-check="send">Ask</button>
+              <button type="button" class="quiet" id="stop" hidden>Stop</button>
+            </form>
+          </div>
+        </section>
+
+        <aside id="margin" aria-label="Notes from the desk"></aside>
+      </div>
+    </main>
+    <input type="file" id="file" accept=".docx,.md,.markdown,.txt,.tex" aria-label="Choose a manuscript file" hidden>
+  </body>
+</html>

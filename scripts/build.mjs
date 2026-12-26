@@ -3,6 +3,7 @@
 import { access, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { forereadManifest, forereadNetwork } from "../app/network.mjs";
+import { mountApp } from "../frontend/mount.mjs";
 import { fill, makeDesk } from "../kit/make-desk.mjs";
 import { APP_CSP, HEADERS, ROOT, VERCEL, copyShared, fresh, writeJson } from "./files.mjs";
 
@@ -39,4 +40,5 @@ await writeFile(path.join(out, "_headers"), HEADERS);
 await writeFile(path.join(out, "index.html"), fill(await readFile(path.join(ROOT, "app/index.html"), "utf8"), { CSP: APP_CSP }));
 await copyShared(out, ["app/bridge:bridge"]);
 await writeJson(path.join(out, "bridge/agent-manifest.json"), forereadManifest({ desks, outside, sites }));
+await mountApp(out);
 console.log(`Built ${desks.length + 1} sites for ${target} in dist/`);

@@ -1,0 +1,88 @@
+/* Every colour, size, space and radius the interface uses. Other files hold none, apart from
+   breakpoints (a media query cannot read a variable) and em steps that follow the draft's own type. */
+:root {
+  /* Surfaces */
+  --canvas: #eceeee;
+  --surface: #ffffff;
+  --border: #d2d7d9;
+
+  /* Text and controls */
+  --ink: #171c1f;
+  --muted: #545d62;
+  --edge: #7d878d;
+  --accent: #1f3d66;
+  --accent-strong: #152c4b;
+
+  /* Meaning */
+  --broken: #a52a1a;
+  --met: #20694a;
+  --caution: #7a5200;
+  --chosen: #fbe6a2;
+  --veil: rgb(23 28 31 / 0.5);
+
+  /* Whose note it is. Used on swatches, marks and notes, never on controls. */
+  --venue-0: #1f5fc4;
+  --venue-1: #a3336f;
+  --venue-2: #1c7a4a;
+  --venue-3: #8a5a00;
+  --venue-4: #5d6168;
+  --venue-5: #0b6f85;
+  --venue-0-tint: color-mix(in srgb, var(--venue-0) 13%, var(--surface));
+  --venue-1-tint: color-mix(in srgb, var(--venue-1) 13%, var(--surface));
+  --venue-2-tint: color-mix(in srgb, var(--venue-2) 13%, var(--surface));
+  --venue-3-tint: color-mix(in srgb, var(--venue-3) 13%, var(--surface));
+  --venue-4-tint: color-mix(in srgb, var(--venue-4) 13%, var(--surface));
+  --venue-5-tint: color-mix(in srgb, var(--venue-5) 13%, var(--surface));
+  --broken-tint: color-mix(in srgb, var(--broken) 10%, var(--surface));
+  --selected: color-mix(in srgb, var(--accent) 9%, var(--surface));
+
+  /* Type */
+  --sans: "Geist", system-ui, sans-serif;
+  --serif: "Newsreader", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.875rem;
+  --text-page: 1.1875rem;
+
+  /* Space, in steps of 4px */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4rem;
+
+  /* Shape and layout */
+  --radius: 4px;
+  --radius-box: 6px;
+  --line: 1px;
+  --line-strong: 2px;
+  --control: 2rem;
+  --control-small: 1.75rem;
+  --bar: 3rem;
+  --rail: 17.5rem;
+  --page: 43rem;
+  --notes: 20rem;
+  --notes-least: 15rem;
+  --side: 23rem;
+  --outcome: 11rem;
+  --measure: 46rem;
+  --dialog: 34rem;
+  --dialog-wide: 58rem;
+  --tall-1: 9rem;
+  --tall-2: 14rem;
+  --tall-3: 20rem;
+  --tall-4: 24rem;
+  --gutter: 1.5rem;
+
+  color-scheme: light;
+}
+@media (pointer: coarse), (max-width: 40rem) {
+  :root { --control: 2.75rem; --control-small: 2.5rem; }
+}

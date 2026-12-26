@@ -1,0 +1,33 @@
+/* A desk's own page: who it is, what it checks, and a place to try it. */
+body { background: var(--surface); }
+main { display: grid; grid-template-columns: minmax(0, var(--rail)) minmax(0, 1fr) minmax(0, var(--side)); min-height: calc(100dvh - var(--bar)); }
+main > section { padding: var(--s5) var(--s5) var(--s7); }
+main > section + section { border-left: var(--line) solid var(--border); }
+.about, .try { display: grid; align-content: start; gap: var(--s3); }
+h1 { font: 600 var(--text-2xl)/1.1 var(--serif); }
+.kind { margin-top: calc(var(--s2) * -1); padding-left: var(--s2); border-left: var(--s1) solid var(--venue); color: var(--muted); }
+.about h2, .try h2 + .ask-form, .try h2:not(:first-child) { margin-top: var(--s3); }
+.about .primary { white-space: normal; text-align: center; }
+#address { overflow-wrap: anywhere; }
+#rules { list-style: none; padding: 0; margin-top: var(--s2); max-width: var(--page); }
+#rules li { display: grid; grid-template-columns: minmax(0, 1fr) var(--outcome); gap: var(--s1) var(--s5); padding: var(--s3) 0; border-top: var(--line) solid var(--border); }
+#rules li.skeleton { grid-template-columns: 1fr; gap: var(--s3); }
+#rules blockquote { font: var(--text-page)/1.4 var(--serif); }
+#rules .outcome { grid-column: 2; grid-row: 1 / 3; font-size: var(--text-sm); color: var(--muted); }
+#rules .broken { color: var(--broken); font-weight: 500; }
+#rules .met { color: var(--met); }
+#rules .unknown { color: var(--caution); }
+#talk { max-height: var(--tall-4); overflow: auto; }
+@media (max-width: 72rem) {
+  main { grid-template-columns: minmax(0, 1fr) minmax(0, var(--side)); }
+  .about { grid-column: 1 / -1; border-bottom: var(--line) solid var(--border); }
+  main > .about + section { border-left: 0; }
+}
+@media (max-width: 52rem) {
+  main { display: block; }
+  main > section { padding: var(--s5) var(--s4); }
+  main > section + section { border-left: 0; }
+  .try { border-top: var(--line) solid var(--border); }
+  #rules li { grid-template-columns: minmax(0, 1fr); }
+  #rules .outcome { grid-column: 1; grid-row: auto; }
+}
